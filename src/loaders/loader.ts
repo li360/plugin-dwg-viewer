@@ -13,6 +13,7 @@ import type { FileViewerOptions } from "@file-viewer/core"
 import { getHostTheme, applyViewerThemeBridge } from "../host-theme"
 import { t, getViewerLocale } from "../strings"
 import type { CadFormatFamily } from "../format"
+import { acquireCadBlobAssets, type CadBlobAssets } from "./cad-assets"
 
 const RENDERERS = [
   // renderer-cad 的 FileRenderHandler 收窄为 HTMLDivElement，与 core 的
@@ -70,10 +71,18 @@ export function getAdapter(family: CadFormatFamily): RenderAdapter {
 
   let controller: ViewerController = null
   let container: HTMLElement | null = null
+  let assets: CadBlobAssets | null = null
 
   const adapter: RenderAdapter = {
-    render(req: RenderRequest): Promise<RenderSummary> {
+    async render(req: RenderRequest): Promise<RenderSummary> {
       container = req.container
+      // 运行时资产注入（worker/wasm/glue → Blob URL；首次含 wasm 解压，多实例共享缓存）
+      try {
+        assets = await acquireCadBlobAssets()
+      } catch {
+        throw { level: "error", kind: "internal" } satisfies RenderFailure
+      }
+      const cadAssets = assets
       return new Promise<RenderSummary>((resolve, reject) => {
         let settled = false
         const finish = (fn: () => void) => {
@@ -120,10 +129,13 @@ export function getAdapter(family: CadFormatFamily): RenderAdapter {
                 // - theme：已与宿主主题联动，双入口会导致状态不同步
                 toolbar: { download: false, exportHtml: false, theme: false },
                 // 初始主题跟随宿主（<html data-theme>）；运行时联动走 setTheme
+                // （CAD 渲染器自带 [data-viewer-theme='dark'] 暗色样式，theme 选项直接生效）
                 theme: getHostTheme(),
+                // 运行时资产 Blob 注入（发布 ZIP 只含单文件，见 cad-assets.ts）
+                cad: { workerUrl: cadAssets.workerUrl, wasmPath: cadAssets.wasmPath },
                 hooks: {
                   onLoadComplete: (ctx: { duration?: number }) => {
-                    // shell 已挂载 → 应用宿主主题令牌桥接（var 引用，此后自动跟随宿主主题）
+                    // shell 已挂载 → 应用宿主主题令牌桥接（CAD 渲染器为空操作，office 系渲染器受益）
                     applyViewerThemeBridge(req.container)
                     const ms = typeof ctx?.duration === "number" ? Math.round(ctx.duration) : undefined
                     finish(() =>
@@ -169,8 +181,18 @@ export function getAdapter(family: CadFormatFamily): RenderAdapter {
         controller = null
       }
       if (container) {
+        // mountViewer 会替换容器元素（宿主 div 出现在父级），此处的 replaceChildren
+        // 仅作兜底；真实清理依赖 destroy() + React 侧重挂载
         container.replaceChildren()
         container = null
+      }
+      if (assets) {
+        try {
+          assets.dispose()
+        } catch {
+          /* 资产释放失败不致命 */
+        }
+        assets = null
       }
     },
   }

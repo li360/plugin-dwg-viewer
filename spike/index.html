@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>M2 smoke — CAD</title>
+    <style>
+      body { margin: 0; font-family: system-ui, sans-serif; display: flex; flex-direction: column; height: 100vh; }
+      #status { padding: 8px 12px; font-size: 12px; border-bottom: 1px solid #ccc; max-height: 260px; overflow: auto; }
+      #viewer { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+      #viewer > div { flex: 1; min-height: 0; position: relative; }
+    </style>
+  </head>
+  <body>
+    <div id="status"></div>
+    <div id="viewer">
+      <div id="phase1"></div>
+      <div id="phase2"></div>
+    </div>
+    <script type="module" src="./out/page.js?v=1"></script>
+  </body>
+</html>

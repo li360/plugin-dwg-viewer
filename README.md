@@ -15,8 +15,9 @@ OOXML/旧版 Office 文档请用内置查看器或 `plugin-office-viewer`。
 
 - [x] M0 决策（AGPL-3.0-only / v0.1 仅 DWG+DXF / li360 仓库）——见 `REQUIREMENTS.md` §2
 - [x] M1 仓库脚手架（可构建 + 单测 + typecheck）
-- [ ] M2 spike：Blob URL 环境下 CAD 渲染可行性（worker/WASM/体积）
-- [ ] M3-M7（同 office 插件流程）
+- [x] M2 spike：Blob URL 环境可行性**实证通过**（worker 3 锚点 patch + wasm gzip 内联 + glue Blob，DWG/DXF 真渲染；记录 `docs/renderer-evaluation.md`）
+- [x] M3 核心实现（资产内联构建链 + loader Blob 注入，产物 5.3 MB ≤ 8MB 红线）
+- [ ] M4-M7（同 office 插件流程；宿主端到端验收待用户实测）
 
 ## 许可证
 

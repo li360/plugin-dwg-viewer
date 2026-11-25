@@ -5,7 +5,10 @@ dist/
 .playwright-cli/
 spike/node_modules/
 spike/out/
+spike/wasm/
 spike/package-lock.json
+# 构建期生成的大体积资产（worker/glue 源文本 + wasm gzip base64 ≈ 3MB 文本），由 npm run build 重新生成
+src/assets/generated/
 # 真实 DWG 固件通常含第三方版权内容（客户图纸），默认不进 git；
 # 自产/授权样本可移除对应行（来源要求见 REQUIREMENTS §6.2）
 test-fixtures/*.dwg
