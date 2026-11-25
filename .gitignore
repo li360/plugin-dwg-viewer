@@ -12,3 +12,5 @@ src/assets/generated/
 # 真实 DWG 固件通常含第三方版权内容（客户图纸），默认不进 git；
 # 自产/授权样本可移除对应行（来源要求见 REQUIREMENTS §6.2）
 test-fixtures/*.dwg
+# 用户样本：来源/授权未确认前不入公开仓库（REQUIREMENTS §6.2；文件名疑似 LibreDWG 测试集数据）
+sample-files/
