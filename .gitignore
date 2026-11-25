@@ -1,0 +1,11 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.vite/
+.playwright-cli/
+spike/node_modules/
+spike/out/
+spike/package-lock.json
+# 真实 DWG 固件通常含第三方版权内容（客户图纸），默认不进 git；
+# 自产/授权样本可移除对应行（来源要求见 REQUIREMENTS §6.2）
+test-fixtures/*.dwg

@@ -1,0 +1,14 @@
+{
+  "id": "plugin-dwg-viewer",
+  "name": "CAD 图纸查看器",
+  "icon": "📐",
+  "version": "0.1.0",
+  "description": "查看 AutoCAD 图纸（.dwg/.dxf），只读预览",
+  "author": "li360",
+  "repository": "https://github.com/li360/plugin-dwg-viewer",
+  "license": "AGPL-3.0-only",
+  "minAppVersion": "0.39.0",
+  "capabilities": ["kmgr:read"],
+  "emits": ["dwg-viewer:status"],
+  "handles": ["file:open"]
+}
