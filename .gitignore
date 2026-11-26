@@ -14,3 +14,4 @@ src/assets/generated/
 test-fixtures/*.dwg
 # 用户样本：来源/授权未确认前不入公开仓库（REQUIREMENTS §6.2；文件名疑似 LibreDWG 测试集数据）
 sample-files/
+spike/tokens.css

@@ -67,6 +67,29 @@ external: ["react", "react-dom", "react/jsx-runtime", "plugin-protocol", "kmgr-a
 不依赖注入顺序——真机发现上游会在生命周期内重新插入 `<style>`，同特异性时后到者胜，
 顺序依赖会导致覆盖整体回退（2026-11-26 真机复现修复）。
 
+**L3 验收基线表（上游 2026-11-26 给定；每次改 L3 对照，不另行口头对齐）**：
+
+| 项 | 基线 | 当前实现 |
+|----|------|----------|
+| 工具栏行高 | 28–32px | 30px |
+| 按钮高度 | 22–24px | 23px |
+| 圆角 | `--radius-sm`（4px） | ✅ |
+| 字号/字重 | 11px / 400–500 | `--font-size-xs` / 400 |
+| hover | bg-secondary 底 + text-primary 字（不用主色字） | ✅ |
+| active | primary-bg 底 + primary 字（非主色实底） | ✅ |
+| 硬编码 | 禁止（`#fff` → token） | ✅ 全令牌化 |
+| 画布卡片 | 保留则须声明为产品风格 | **保留，声明为产品风格**（GeWu 内容区卡片语言，见下） |
+
+**混排决策**（上游要求"整体保留或 toolbar:false，不要一半一半"）：选**方案 A = 整体保留并 token 化**
+——上游工具栏按钮 + 本插件注入的面板开关同处 `.cad-tools`，样式统一走本覆盖层（单一来源）；
+`toolbar:false` + 宿主 Toolbar 为终局方案，前置 = 上游 Issue 0（core 关不掉 .cad-toolbar）+
+Issue 4（colorMode set/订阅），落地后删除本覆盖层。
+**画布卡片**（margin + border + radius-lg + shadow）：**产品风格决策**，非上游对齐项——
+GeWu 内容区为卡片语言（对照文件列表/编辑器卡片），画布同构；上游验收时按此口径。
+**截图矩阵必检项**：上架/更新前必须产出 before/after 矩阵（5 主题 × 容器 1200/800/500px，
+共 15 张）——工具：`spike/matrix.js`（import 插件 cad-css 源码，零复制漂移）+ playwright-cli
+循环出图，产物归档 `docs/shots/{before,after}/`（2026-11-26 首轮已产出，基线表全项达标）。
+
 **多实例隔离**：面板收起状态存于各实例 shell 的 classList、开关 aria-pressed 为实例级 DOM 状态，
 **无全局单例**；色彩模式为上游渲染器实例内部状态（各自隔离）；仅提示条「不再显示」为
 localStorage 全局持久化（非工具栏状态，跨实例共享是有意行为）。

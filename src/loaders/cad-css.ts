@@ -27,44 +27,46 @@ const S = ".cad-shell.cad-shell"
 
 /** GeWu 对齐覆盖 + 面板收起规则（仅令牌与上游类名锚点） */
 const CAD_UI_CSS = `
-/* ===== 工具栏 → GeWu 紧凑按钮语言 ===== */
+/* ===== 工具栏 → GeWu 基线（CONTRACT §5 验收基线表） ===== */
 ${S} .cad-toolbar {
-  min-height: 40px;
+  min-height: 30px;
   padding: 0 10px;
   gap: 10px;
   border-bottom: 1px solid var(--color-border);
   background: var(--color-bg-primary);
 }
-${S} .cad-tools { gap: 6px; padding: 4px 0; }
+${S} .cad-tools { gap: 6px; padding: 3px 0; }
 /* 幽灵款（toolbar.md §9：宿主工具栏自带 hover，禁整排 buttonStyle 边框） */
 ${S} .cad-tools button {
   min-width: 0;
-  min-height: 26px;
-  height: 26px;
-  padding: 0 10px;
+  min-height: 23px;
+  height: 23px;
+  padding: 0 9px;
   border: 1px solid transparent;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--color-text-primary);
-  font-weight: 600;
-  font-size: var(--font-size-sm);
+  font-weight: 400;
+  font-size: var(--font-size-xs);
   letter-spacing: 0;
   transition: background-color var(--transition-fast), color var(--transition-fast);
 }
 ${S} .cad-tools button:hover {
   background: var(--color-bg-secondary);
-  color: var(--color-primary);
+  color: var(--color-text-primary);
 }
 ${S} .cad-tools button:disabled { cursor: not-allowed; opacity: 0.4; }
 ${S} .cad-tools button.cad-color-mode { min-width: 0; }
+/* 激活态 = primary-bg 底 + primary 文字（非主色实底） */
 ${S} .cad-tools button.cad-color-mode[aria-pressed='true'] {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
-  color: var(--color-on-primary);
+  background: var(--color-primary-bg);
+  border-color: transparent;
+  color: var(--color-primary);
 }
 ${S} .cad-zoom {
   color: var(--color-text-secondary);
-  font-weight: 600;
+  font-weight: 400;
+  font-size: var(--font-size-xs);
   min-width: 44px;
   text-align: center;
 }
@@ -72,33 +74,36 @@ ${S} .cad-meta span {
   background: transparent;
   padding: 0;
   color: var(--color-text-disabled);
-  font-weight: 600;
+  font-weight: 400;
+  font-size: var(--font-size-xs);
 }
-/* 面板开关（本模块注入）——激活态 = GeWu 主色实底 */
+/* 面板开关（本模块注入）——激活态与色彩模式按钮同范式 */
 ${S} .cad-tools button.gv-panel-toggle[aria-pressed='true'] {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
-  color: var(--color-on-primary);
+  background: var(--color-primary-bg);
+  border-color: transparent;
+  color: var(--color-primary);
 }
 ${S} .cad-tools button.gv-panel-toggle:hover[aria-pressed='true'] {
-  color: var(--color-on-primary);
+  background: var(--color-primary-bg);
+  color: var(--color-primary);
 }
 
-/* ===== 画布区 → GeWu 卡片语言 ===== */
+/* ===== 画布区：卡片化 = 产品风格决策（CONTRACT §5 已声明，非上游对齐项） ===== */
 ${S} .cad-body { background: var(--color-bg-secondary); }
 ${S} .cad-canvas-wrap {
   margin: 8px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
-  background: #ffffff;
+  background: var(--color-bg-primary);
 }
 ${S} .cad-state {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-md);
   background: var(--color-bg-primary);
-  font-weight: 600;
+  font-weight: 400;
+  font-size: var(--font-size-sm);
 }
 
 /* ===== 侧栏 → GeWu 面板语言 ===== */
@@ -127,11 +132,7 @@ ${S}.gv-hide-layers:not(.gv-hide-inspector) .cad-body {
    不做容器查询强制禁用（真机反馈：约 500px 容器下开关被判死按钮，"图层/结构无效"）。
    窄容器下展开面板由用户自担（画布收窄），与桌面 CAD 通用行为一致 */
 
-/* ===== 暗色主题：上游 [data-viewer-theme='dark'] 已覆盖配色，
-   本覆盖仅在暗色下微调画布卡片描边 ===== */
-[data-viewer-theme='dark'] ${S} .cad-canvas-wrap {
-  background: #0b0f16;
-}
+/* ===== 暗色主题：画布底色走 var(--color-bg-primary)（主题令牌自动切换），无硬编码 ===== */
 `
 
 /** 面板开关注入（幂等；默认双收起） */

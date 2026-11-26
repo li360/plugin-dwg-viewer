@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <title>CAD 截图矩阵（ui-guidelines §3.1/§9 验收）</title>
+    <!-- tokens.css 为 MyProj packages/design-tokens/tokens.css 的构建期拷贝（.gitignore，防漂移） -->
+    <link rel="stylesheet" href="./tokens.css" />
+    <style>
+      body { margin: 0; height: 100vh; display: flex; flex-direction: column; background: var(--color-bg-page); }
+      #bar { flex: none; font: 11px/20px system-ui; color: var(--color-text-secondary); padding: 2px 10px; }
+      #viewer { flex: 1; min-height: 0; position: relative; margin: 0 auto; }
+    </style>
+  </head>
+  <body>
+    <div id="bar"></div>
+    <div id="viewer"></div>
+    <script type="module" src="./out/matrix.js?v=2"></script>
+  </body>
+</html>

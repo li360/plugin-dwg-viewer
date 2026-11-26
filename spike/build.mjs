@@ -17,12 +17,12 @@ for (const f of ["dwg-worker.js", "libredwg-web.js", "libredwg-web.wasm", "dwfv-
 }
 
 await build({
-  entryPoints: [resolve(here, "page.js")],
+  entryPoints: [resolve(here, "page.js"), resolve(here, "matrix.js")],
   bundle: true,
   format: "esm",
-  outfile: resolve(here, "out/page.js"),
+  outdir: resolve(here, "out"),
   nodePaths: [nodeModules],
   define: { "process.env.NODE_ENV": '"production"' },
   logLevel: "info",
 })
-console.log("✅ spike/page.js 已打包（out/page.js）")
+console.log("✅ spike/page.js + matrix.js 已打包（out/）")
