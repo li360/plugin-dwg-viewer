@@ -121,8 +121,9 @@ async function exportAnchorBlob(anchor: HTMLAnchorElement, exp: CadExportContext
 }
 
 /** exports 目录推导——沿用 plugin-export/resolveExportPath.ts 惯例：
- *  .pack 内文件 → <pkgAbs>/exports/；独立文件 → 同级 exports/ */
-async function resolveExportsDir(exp: CadExportContext): Promise<string> {
+ *  .pack 内文件 → <pkgAbs>/exports/；独立文件 → 同级 exports/
+ *  （导出供单测：GeWu 导出目录惯例是导出链路的核心纯逻辑） */
+export async function resolveExportsDir(exp: CadExportContext): Promise<string> {
   try {
     const resolved = await exp.kmgr.resolveFilePackage(exp.path)
     const uuid = resolved?.package?.uuid
@@ -136,7 +137,8 @@ async function resolveExportsDir(exp: CadExportContext): Promise<string> {
   return `${dirname(exp.path).replace(/\\/g, "/")}/exports`
 }
 
-function exportExt(downloadName: string, mime: string): string | null {
+/** 导出格式判定（导出供单测）：锚点名优先，MIME 兜底；jpg 归一为 jpeg */
+export function exportExt(downloadName: string, mime: string): string | null {
   const m = /\.([a-z0-9]+)$/i.exec(downloadName)?.[1]?.toLowerCase()
   if (m === "png" || m === "jpg" || m === "jpeg") return m === "jpg" ? "jpeg" : m
   if (mime === "image/png") return "png"
@@ -159,7 +161,8 @@ function stripExt(name: string): string {
 }
 
 /** Blob → 纯 base64（write_file_bytes 期望，无 data: 前缀） */
-function blobToBase64(blob: Blob): Promise<string> {
+/** Blob → 纯 base64（write_file_bytes 期望，无 data: 前缀；导出供单测） */
+export function blobToBase64(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
     reader.onload = () => {
