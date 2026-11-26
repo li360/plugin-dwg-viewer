@@ -230,7 +230,8 @@ describe("getAdapter.dispose（卸载清理）", () => {
     hooks!.onLoadComplete({ duration: 5 })
     await promise
     // adapter 跨用例缓存（adapters Map），取最近一次资产获取的实例
-    const assets = (await mockedAssets.mock.results.at(-1)!.value) as { dispose: ReturnType<typeof vi.fn> }
+    const results = mockedAssets.mock.results
+    const assets = (await results[results.length - 1]!.value) as { dispose: ReturnType<typeof vi.fn> }
     adapter.dispose()
     expect(destroySpy).toHaveBeenCalledTimes(1)
     expect(replaceChildrenSpy).toHaveBeenCalledTimes(1)
