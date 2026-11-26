@@ -100,13 +100,13 @@
 - 能力探测降级：宿主无 `kmgr.writeFileBytes` 时隐藏按钮（旧版宿主不出现死按钮）；
 - kmgr.writeFileBytes 已入 MyProj（反馈项 #1 完成）。
 
-**上游 issue 拆分清单（不打包，按可合并性排序）**：
+**上游 issue 拆分清单（不打包，按可合并性排序）**——**issue 文本已起草：`docs/upstream-issues.md`（2026-11-26，含代码锚点与验收标准，可直接提交）**：
 | # | issue | 内容 | 状态/前置 |
 |---|-------|------|-----------|
-| 1 | **token 消费**（最小可合并 PR，先做） | renderer-cad 按钮硬编码色值 → CSS 变量（`--fv-button-*`），宿主注入令牌即换装 | 待提；落地后删 CONTRACT §5 L1 层 |
-| 2 | 容器查询覆盖面板 | 上游 `@container file-viewer-cad` 只管工具栏；面板收起挂在视口 `@media (max-width:860px)`（真机截图 + 源码锚点佐证） | 待提；落地后删 CONTRACT §5 L2 层 |
-| 3 | panels 配置键 | `showLayers/showInspector/panels:'collapsed'` 显式覆盖兜底 | 待提（#2 合并/相邻提交） |
-| 4 | colorMode API 暴露 | controller 无色彩模式读写 API（工具栏按钮是渲染器内部实现），是 `toolbar:false` + 宿主工具栏方案的功能缺口 | 待评估（见下） |
+| 1 | **token 消费**（最小可合并 PR，先做） | renderer-cad 按钮硬编码色值 → CSS 变量（`--fv-button-*`，约 12 个，带原值回退），宿主注入令牌即换装 | 草稿就绪待提交；落地后删 CONTRACT §5 L1 层 |
+| 2 | 容器查询覆盖面板 | 上游 `@container file-viewer-cad` 只管工具栏；面板收起挂在视口 `@media (max-width:860px)`（真机截图 + 源码锚点佐证） | 草稿就绪；落地后删 CONTRACT §5 L2 层 |
+| 3 | panels 配置键 | `showLayers/showInspector/panels:'collapsed'` 显式覆盖兜底（collapsed = 默认收起可展开，警告不参与） | 草稿就绪（与 #2 相邻提交） |
+| 4 | colorMode API 暴露 | controller 无色彩模式读写 API（工具栏按钮是渲染器内部实现），是 `toolbar:false` + 宿主工具栏方案的功能缺口 | 草稿就绪（方案 A：get/set + subscribe 纳入） |
 | 5 | slot/toolbar 定制 API | **仅当"必须把按钮放进渲染器内部"才值得**；若提，须明确 replace vs append、溢出归属、焦点顺序、aria-label、卸载清理，renderer-cad 不依赖 React | 冻结，待 #1/#4 结果评估 |
 
 **toolbar:false + 宿主工具栏评估（上游建议路径，2026-11-26）**：
