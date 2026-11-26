@@ -34,6 +34,10 @@
 
 ## 4. 里程碑
 
+> **2026-11-27 新增终局目标 M8：插件社区上架**——插件更新完成（M4-M7 + office 同步收敛）
+> → 上游 issues（已提交）跟进合并 → 向上游申请加入 GeWu 插件社区。
+> 上架前必检：CONTRACT §5 截图矩阵（5 主题 × 3 容器宽）+ 本文件 §6.3 验收清单。
+
 | 阶段 | 内容 | 交付 |
 |------|------|------|
 | M0 | 决策评审 | ✅ 本文件 §2 |
@@ -88,10 +92,14 @@
 
 ## 9. 主项目反馈项（2026-11-26 登记，待排期）
 
+> **2026-11-27 状态**：`docs/upstream-issues.md` 5 个 issue（0-4）**已提交上游**；
+> office 插件按同一张基线表同步收敛完成（office-viewer 仓库独立提交），共用
+> token/handoff issue 口径（用户拍板：plugin-office-viewer 同为我们开发）。
+
 | # | 诉求 | 说明 | 影响 |
 |---|------|------|------|
-| 1 | `kmgr.writeFileBytes(path, base64)` | kmgr-api 缺二进制写 API（`writeTextFile` 会损坏二进制）；Rust 端 `write_file_bytes` 命令已存在（plugin-export 直接 invoke 使用），仅缺前端封装 + 能力校验。本插件 manifest 同步加 `kmgr:write` | CAD 导出 PNG/JPEG 的前置；office 系导出亦可受益 |
-| 2 | 插件可用的二进制导出目标目录约定 | 沿用 GeWu 既有惯例：.pack 内文件 → `<pkgAbs>/exports/`（`resolveFilePackage`+`getPackageAbsPath`）；独立文件 → 同级 `exports/`。导出结果自动进入既有「导出管理面板」，零宿主改动 | 插件导出语义与宿主一致 |
+| 1 | `kmgr.writeFileBytes(path, base64)` | ✅ **已完成**（kmgr-api 0.1.1，复用既有 `write_file_bytes` 命令；本插件已接线） | CAD 导出 PNG/JPEG 落地 |
+| 2 | 插件可用的二进制导出目标目录约定 | ✅ **已完成**（`.pack` → `<pkgAbs>/exports/`；独立文件 → 同级 `exports/`；导出自动进导出管理面板） | 插件导出语义与宿主一致 |
 
 ## 10. UI 决策记录（2026-11-26 定稿；2026-11-26 二次修订——上游反馈拆分）
 
