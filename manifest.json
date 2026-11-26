@@ -8,7 +8,7 @@
   "repository": "https://github.com/li360/plugin-dwg-viewer",
   "license": "AGPL-3.0-only",
   "minAppVersion": "0.39.0",
-  "capabilities": ["kmgr:read"],
-  "emits": ["dwg-viewer:status"],
+  "capabilities": ["kmgr:read", "kmgr:write"],
+  "emits": ["dwg-viewer:status", "toast:show"],
   "handles": ["file:open"]
 }

@@ -161,6 +161,11 @@ export function CadViewer(_ctx: PluginContext) {
               bytes,
               fileName: name,
               container,
+              // 导出接线（REQUIREMENTS §10）：kmgr:write 已声明时接管 PNG/JPEG
+              export:
+                _ctx.kmgr && p.path
+                  ? { path: p.path, kmgr: _ctx.kmgr, emit: (ev, payload) => _ctx.emit(ev, payload) }
+                  : undefined,
             })
             if (seqRef.current !== seq) {
               adapter.dispose()

@@ -13,7 +13,7 @@
   "dependencies": {
     "@file-viewer/core": "3.3.6",
     "@file-viewer/renderer-cad": "3.3.6",
-    "kmgr-api": "file:./plugin-sdk/kmgr-api-0.1.0.tgz",
+    "kmgr-api": "file:./plugin-sdk/kmgr-api-0.1.1.tgz",
     "plugin-protocol": "file:./plugin-sdk/plugin-protocol-0.1.0.tgz",
     "react": "^18.2.0",
     "react-dom": "^18.2.0"
