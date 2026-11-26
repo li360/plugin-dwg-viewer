@@ -112,10 +112,17 @@ const CAD_UI_CSS = `
 .cad-shell.gv-hide-layers:not(.gv-hide-inspector) .cad-body {
   grid-template-columns: minmax(0, 1fr) minmax(142px, 176px);
 }
-/* 窄容器强制收起（沿用上游容器查询阈值；上游只覆盖了工具栏，此处补面板） */
+/* 窄容器强制收起（沿用上游容器查询阈值；上游只覆盖了工具栏，此处补面板）。
+   关键：隐藏面板的同时必须强制单列网格——否则空列轨道占位，画布被挤成窄条
+   （真机截图复现：面板"展开"但内容不可见，画布仅 ~200px 宽） */
 @container file-viewer-cad (max-width: 600px) {
+  .cad-shell .cad-body,
+  .cad-shell.without-layers { grid-template-columns: minmax(0, 1fr) !important; }
   .cad-shell .cad-layers,
   .cad-shell .cad-inspector { display: none !important; }
+  /* 开关此时无效果（面板被容器查询强制收起），置灰防误导 */
+  .cad-shell .cad-tools button.gv-panel-toggle { opacity: 0.4; pointer-events: none; }
+  .cad-shell .cad-canvas-wrap { margin: 4px; }
 }
 
 /* ===== 暗色主题：上游 [data-viewer-theme='dark'] 已覆盖配色，
