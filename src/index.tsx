@@ -39,6 +39,9 @@ const FILE_ICONS: Record<string, string> = {
   ".dxf": "file-code",
 }
 
+/** 提示条「不再显示」持久化键（UI 评估 B3：跨会话记忆，减少顶部 chrome 占用） */
+const FIDELITY_DISMISS_KEY = "gewu.plugin-dwg-viewer.fidelityDismissed"
+
 /**
  * 新契约声明（0.37 目标，宿主未实现，见 host-contract.ts 头注）。
  * 与旧字段并存：宿主落地后以 documentTypes 为准（spec §4.3）。
@@ -65,7 +68,9 @@ const DOCUMENT_TYPES: DocumentTypeContribution[] = [
 export function CadViewer(_ctx: PluginContext) {
   const [view, setView] = useState<ViewState>({ kind: "idle" })
   const [family, setFamily] = useState<CadFormatFamily | null>(null)
-  const [hintDismissed, setHintDismissed] = useState(false)
+  const [hintDismissed, setHintDismissed] = useState(
+    () => localStorage.getItem(FIDELITY_DISMISS_KEY) === "1",
+  )
   /** 渲染目标容器 —— 适配器直接操作 DOM */
   const containerRef = useRef<HTMLDivElement>(null)
   /** 当前适配器实例（切换文件/卸载时 dispose） */
@@ -233,8 +238,11 @@ export function CadViewer(_ctx: PluginContext) {
         >
           <span style={{ flex: 1 }}>{fidelityText}</span>
           <button
-            onClick={() => setHintDismissed(true)}
-            style={{ fontSize: 12, color: "var(--color-accent)", background: "none", border: "none", cursor: "pointer" }}
+            onClick={() => {
+              localStorage.setItem(FIDELITY_DISMISS_KEY, "1")
+              setHintDismissed(true)
+            }}
+            style={{ fontSize: 12, color: "var(--color-primary)", background: "none", border: "none", cursor: "pointer" }}
           >
             {t("dwg-viewer.fidelity.dismiss")}
           </button>

@@ -15,6 +15,7 @@ import { getHostTheme, applyViewerThemeBridge } from "../host-theme"
 import { t, getViewerLocale } from "../strings"
 import type { CadFormatFamily } from "../format"
 import { acquireCadBlobAssets, type CadBlobAssets } from "./cad-assets"
+import { installCadShellUi } from "./cad-css"
 
 const RENDERERS = [
   // renderer-cad 的 FileRenderHandler 收窄为 HTMLDivElement，与 core 的
@@ -266,6 +267,14 @@ export function getAdapter(family: CadFormatFamily): RenderAdapter {
                   onLoadComplete: (ctx: { duration?: number }) => {
                     // shell 已挂载 → 应用宿主主题令牌桥接（CAD 渲染器为空操作，office 系渲染器受益）
                     applyViewerThemeBridge(req.container)
+                    // GeWu 界面对齐：样式覆盖 + 面板默认收起（REQUIREMENTS §10 UI 评估）
+                    const host = findShadowHost(req.container)
+                    if (host?.shadowRoot) {
+                      installCadShellUi(host.shadowRoot, {
+                        layers: t("dwg-viewer.panel.layers"),
+                        inspector: t("dwg-viewer.panel.inspector"),
+                      })
+                    }
                     // PNG/JPEG 按钮点击 → 上游走 blob 锚点下载（GeWu 中静默失效）
                     // → 在 Shadow DOM 捕获阶段截获，改写为 GeWu exports/ 导出
                     if (canExport && req.export) {
