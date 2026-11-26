@@ -93,15 +93,36 @@
 | 1 | `kmgr.writeFileBytes(path, base64)` | kmgr-api 缺二进制写 API（`writeTextFile` 会损坏二进制）；Rust 端 `write_file_bytes` 命令已存在（plugin-export 直接 invoke 使用），仅缺前端封装 + 能力校验。本插件 manifest 同步加 `kmgr:write` | CAD 导出 PNG/JPEG 的前置；office 系导出亦可受益 |
 | 2 | 插件可用的二进制导出目标目录约定 | 沿用 GeWu 既有惯例：.pack 内文件 → `<pkgAbs>/exports/`（`resolveFilePackage`+`getPackageAbsPath`）；独立文件 → 同级 `exports/`。导出结果自动进入既有「导出管理面板」，零宿主改动 | 插件导出语义与宿主一致 |
 
-## 10. UI 决策记录（2026-11-26，与上游讨论后定稿）
+## 10. UI 决策记录（2026-11-26 定稿；2026-11-26 二次修订——上游反馈拆分）
 
-**面板与状态栏（原生优先）**：
-- 上游 API 诉求顺序：**先 container query**（面板感知容器宽度自动收放，根因是响应式缺失），**再 panels 配置键**（显式覆盖兜底）；
-- CSS 注入仅作过渡：必须版本守卫（锚点选择器随 cad-viewer 版本校验，升级失效即构建报错）、记录进 CONTRACT、**不得隐藏 `.cad-warning` 解析警告**；
-- 组合方案：面板按容器宽度自动收起（窄容器收为细条可展开，宽容器保持完整）；完整统计留在查看器内折叠面板/浮层；
-- 状态栏摘要（实体/块一行）仅在「面板收起后保留最小信息」诉求成立时做，语义 = **最近打开的 CAD 文档**（last-writer-wins），dispose 归零；若走此路线，先推动上游暴露 summary API（从 DOM 抽数字过脆）。
+**PNG/JPEG → GeWu 导出整合（已落地）**：
+- 拦截 cad 工具栏 PNG/JPEG（Shadow DOM 捕获阶段截获 blob 锚点）→ GeWu exports/ 惯例写入 → toast 反馈；
+- 能力探测降级：宿主无 `kmgr.writeFileBytes` 时隐藏按钮（旧版宿主不出现死按钮）；
+- kmgr.writeFileBytes 已入 MyProj（反馈项 #1 完成）。
 
-**PNG/JPEG → GeWu 导出整合**：
-- 短期（P0）：`showImageExport: false` 隐藏无效按钮 + `toolbar.print/zoom:false`；
-- 中期（待反馈项 #1 落地）：按钮恢复并接管为「导出到 exports/」——拦截 cad 工具栏 PNG/JPEG 点击（capture 阶段）→ canvas 快照 → 按 GeWu 导出惯例写入 → toast 反馈；导出文件自动出现在宿主导出管理面板。
+**上游 issue 拆分清单（不打包，按可合并性排序）**：
+| # | issue | 内容 | 状态/前置 |
+|---|-------|------|-----------|
+| 1 | **token 消费**（最小可合并 PR，先做） | renderer-cad 按钮硬编码色值 → CSS 变量（`--fv-button-*`），宿主注入令牌即换装 | 待提；落地后删 CONTRACT §5 L1 层 |
+| 2 | 容器查询覆盖面板 | 上游 `@container file-viewer-cad` 只管工具栏；面板收起挂在视口 `@media (max-width:860px)`（真机截图 + 源码锚点佐证） | 待提；落地后删 CONTRACT §5 L2 层 |
+| 3 | panels 配置键 | `showLayers/showInspector/panels:'collapsed'` 显式覆盖兜底 | 待提（#2 合并/相邻提交） |
+| 4 | colorMode API 暴露 | controller 无色彩模式读写 API（工具栏按钮是渲染器内部实现），是 `toolbar:false` + 宿主工具栏方案的功能缺口 | 待评估（见下） |
+| 5 | slot/toolbar 定制 API | **仅当"必须把按钮放进渲染器内部"才值得**；若提，须明确 replace vs append、溢出归属、焦点顺序、aria-label、卸载清理，renderer-cad 不依赖 React | 冻结，待 #1/#4 结果评估 |
+
+**toolbar:false + 宿主工具栏评估（上游建议路径，2026-11-26）**：
+- 可行部分：controller 已暴露 `fitToView/zoomIn/zoomOut/getZoomState/subscribe`——适配/缩放可由宿主工具栏（React + workspace 组件）接管；
+- 缺口：色彩模式无 API（issue #4）——缺口补齐前保留渲染器工具栏 + CSS 对齐（CONTRACT §5）；
+- 结论：#4 落地 → 宿主工具栏方案成立 → 删 CONTRACT §5 L3 层；slot API 仅作后备。
+
+**状态栏结构统计（冻结）**：
+- 前置未满足：上游 summary 数据源未暴露 + statusBarItems 全局单值语义与多实例统计冲突（两实例互覆）；
+- 前置落地前不搬状态栏；现有 `dwg-viewer:status` 已按约定实现 last-writer-wins + dispose 复位（CONTRACT §6）。
+
+**多实例隔离（已满足，验收项）**：
+- 面板收起状态/开关 aria = 各实例 shell classList（实例级 DOM 状态），色彩模式 = 渲染器实例内部状态，无全局单例；
+- 唯一全局持久化：提示条「不再显示」（localStorage，非工具栏状态，有意跨实例共享）。
+
+**CSS 过渡层约束（CONTRACT §5 全文为准）**：
+- 三层（令牌引用/布局补缺/视觉重造）各设到期删除条件；构建期锚点校验 + 运行时回退 + 截图回归三机制常备；
+- `.cad-warning` 解析警告不参与任何隐藏；Apache-2.0（renderer-cad CSS 覆盖）与 AGPL-3.0（cad-viewer worker patch）修改声明见 THIRD-PARTY-NOTICES。
 

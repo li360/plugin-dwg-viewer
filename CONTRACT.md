@@ -27,8 +27,8 @@ external: ["react", "react-dom", "react/jsx-runtime", "plugin-protocol", "kmgr-a
   "preferredExtensions": [".dwg", ".dxf"],
   "fileIcons": { ".dwg": "file-image", ".dxf": "file-code" },
   "handles": ["file:open"],
-  "emits": ["dwg-viewer:status"],
-  "capabilities": ["kmgr:read"],
+  "emits": ["dwg-viewer:status", "toast:show"],
+  "capabilities": ["kmgr:read", "kmgr:write"],
   "statusBarItems": [
     { "id": "dwg-viewer:status", "label": "CAD", "value": "-", "align": "right", "priority": 45 }
   ]
@@ -48,3 +48,28 @@ external: ["react", "react-dom", "react/jsx-runtime", "plugin-protocol", "kmgr-a
 宿主把当前主题写在 `<html data-theme="...">`（`light/dark/colorful/ocean/aurora`）。
 插件经 `src/host-theme.ts` 读取/监听，并做 design-tokens → `--file-viewer-*` 令牌桥接
 （对齐 `MyProj/docs/plugin-development/ui-guidelines.md` §3/§4）。
+
+## 5. CAD shell CSS 覆盖治理（ui-guidelines §3.1 过渡层约束）
+
+`src/loaders/cad-css.ts` 对 renderer-cad 的 Shadow DOM 注入样式覆盖（GeWu 对齐 + 面板收起）。
+按上游要求分三层管理，每层设**到期删除条件**：
+
+| 层 | 内容 | 锚点 | 到期删除条件 |
+|----|------|------|--------------|
+| L1 令牌引用 | 按钮尺寸/圆角/边框/激活态引用 `--color-*`/`--radius-*`（穿透 Shadow DOM） | 上游类名 `.cad-tools button` 等 | 上游把硬编码色值改为消费 CSS 变量（上游 issue #1，最小可合并 PR）→ 删除本层 |
+| L2 布局补缺 | 面板默认收起 + 工具栏开关 + 窄容器单列网格（上游容器查询只覆盖工具栏，面板收起缺挂点） | `@container file-viewer-cad`（上游自有基建） | 上游提供 `panels` 配置键或容器查询覆盖面板 → 删除本层 |
+| L3 视觉重造 | hover 主色描边、激活态主色实底、卡片画布 | 同 L1 | slot/toolbar 定制 API 落地（仅在"必须把按钮放进渲染器内部"时向上游提）→ 删除本层 |
+
+**安全机制**（全部已实现）：构建期锚点校验（`scripts/prepare-cad-assets.mjs`，命中≠1 即构建失败）；
+运行时回退（覆盖失效时退回上游原生样式，无功能性破坏，选择器全部锚定公开类名）；
+截图回归（验收基线见 REQUIREMENTS §5）；修改声明见 THIRD-PARTY-NOTICES「对上游组件的修改声明」。
+
+**多实例隔离**：面板收起状态存于各实例 shell 的 classList、开关 aria-pressed 为实例级 DOM 状态，
+**无全局单例**；色彩模式为上游渲染器实例内部状态（各自隔离）；仅提示条「不再显示」为
+localStorage 全局持久化（非工具栏状态，跨实例共享是有意行为）。
+
+## 6. 状态栏语义（manifest statusBarItems 约定）
+
+`dwg-viewer:status` 为插件级全局单值：多实例 last-writer-wins，dispose 时复位为 idle
+（`src/index.tsx` 卸载 effect）。**结构统计（实体/块）暂不进状态栏**——前置条件未满足：
+上游 summary API 未暴露 + 全局单值语义与多实例统计冲突（REQUIREMENTS §10 反馈项 #5）。

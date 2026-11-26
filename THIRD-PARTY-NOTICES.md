@@ -17,7 +17,16 @@
 > 文本；按 GPL-3.0 义务在此附全文。`@file-viewer/core` 与 `renderer-cad` 的
 > Apache-2.0 文本随其 npm 分发，完整仓库见上游链接。
 
+## 对上游组件的修改声明（Apache-2.0 §4 / AGPL-3.0 §7）
+
+| 组件 | 许可证 | 修改形式 | 声明 |
+|------|--------|----------|------|
+| @flyfish-dev/cad-viewer（dwg-worker.js / libredwg-web.js） | AGPL-3.0-only | **运行时源码 patch**（blob 注入前替换 3 处 URL 推导锚点，为 blob: 无目录语义适配） | 修改内容见 `src/loaders/cad-assets.ts` 头注与 `scripts/prepare-cad-assets.mjs`（构建期锚点校验）；修改后的完整源码随本仓库 AGPL-3.0 全文可获得 |
+| @file-viewer/renderer-cad（.cad-shell 样式） | Apache-2.0 | **不改源文件**；运行时向其 Shadow DOM 注入 CSS 覆盖（`src/loaders/cad-css.ts`，GeWu design-tokens 对齐 + 面板收起） | 属 Apache-2.0 意义下的接口边界适配，未修改、未分发其源码/制品；覆盖层按 CONTRACT §5 三层约束管理（版本守卫 / 运行时回退 / 到期删除条件） |
+| @file-viewer/core（worker 资产路径选项） | Apache-2.0 | 无修改（经公开 `options.cad.workerUrl/wasmPath` 配置） | — |
+
 ---
+
 
 ## GNU General Public License v3.0（libredwg-web 依赖义务，附全文）
                     GNU GENERAL PUBLIC LICENSE

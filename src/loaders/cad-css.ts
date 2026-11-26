@@ -27,25 +27,24 @@ const CAD_UI_CSS = `
   background: var(--color-bg-primary);
 }
 .cad-tools { gap: 6px; padding: 4px 0; }
+/* 幽灵款（toolbar.md §9：宿主工具栏自带 hover，禁整排 buttonStyle 边框） */
 .cad-tools button {
   min-width: 0;
   min-height: 26px;
   height: 26px;
   padding: 0 10px;
-  border: 1px solid var(--color-border);
+  border: 1px solid transparent;
   border-radius: var(--radius-md);
-  background: var(--color-bg-primary);
+  background: transparent;
   color: var(--color-text-primary);
   font-weight: 600;
   font-size: var(--font-size-sm);
   letter-spacing: 0;
-  transition: border-color var(--transition-fast), color var(--transition-fast),
-    background-color var(--transition-fast);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
 }
 .cad-tools button:hover {
-  border-color: var(--color-primary);
+  background: var(--color-bg-secondary);
   color: var(--color-primary);
-  background: var(--color-bg-primary);
 }
 .cad-tools button:disabled { cursor: not-allowed; opacity: 0.4; }
 .cad-tools button.cad-color-mode { min-width: 0; }
@@ -66,10 +65,13 @@ const CAD_UI_CSS = `
   color: var(--color-text-disabled);
   font-weight: 600;
 }
-/* 面板开关（本模块注入）——激活态 = GeWu 主色 */
+/* 面板开关（本模块注入）——激活态 = GeWu 主色实底 */
 .cad-tools button.gv-panel-toggle[aria-pressed='true'] {
   background: var(--color-primary);
   border-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+.cad-tools button.gv-panel-toggle:hover[aria-pressed='true'] {
   color: var(--color-on-primary);
 }
 
