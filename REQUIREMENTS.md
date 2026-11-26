@@ -44,7 +44,7 @@
 | M1 | 仓库脚手架：package.json/tsconfig/build.mjs/CONTRACT/manifest/格式识别与降级管线/单测 | ✅ 可构建骨架 |
 | **M2** | **spike：Blob URL 环境下 cad-viewer 可行性**（worker-backed 架构与 LibreDWG WASM 的加载方式是最高风险——office 插件已证实 `new URL(import.meta.url)` 在 blob: 下必然失败；验证 worker 可否禁用、wasm 加载路径、实测体积、DXF 真渲染冒烟）；输出验证记录到 `docs/renderer-evaluation.md` | 选型定稿 |
 | M3 | 核心实现完善：CAD 渲染适配器真实接入、spike 发现问题的修复 | 功能完整 |
-| M4 | 测试：§6.1 单测全绿（基线：office 插件 27 项模式） | 测试报告 |
+| M4 | 测试：§6.1 单测全绿（基线：office 插件 27 项模式）——✅ **2026-11-27 完成**：42 项（format 17 + loader 25，超基线） | 测试报告 |
 | M5 | 宿主端到端：本地安装 → §6.3 逐项验收 | 验收记录 |
 | M6 | Release v0.1.0（合规 banner 已内建） | Release |
 | M7 | registry 上架（直推模式） | 条目上线 |
