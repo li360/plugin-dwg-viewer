@@ -16,19 +16,28 @@
  *   inspector 收起时警告经 toast 通道兜底（loader onStateChange 已上报）。
  */
 
+/**
+ * 特异性策略（重要）：不依赖注入顺序。真机发现上游会在实例生命周期内重新插入
+ * <style>（同特异性时"后出现者胜"，我们的覆盖整体失效——真机截图复现：
+ * 「黑白」激活态回退为上游黑色实底）。故所有规则以 `.cad-shell .cad-shell` 双前缀
+ * 提升特异性（0-3-x > 上游最高 0-2-1），无论样式元素顺序如何均稳定生效。
+ * （`.cad-shell.cad-shell` 为同一元素双类名写法，特异性翻倍的经典技巧）
+ */
+const S = ".cad-shell.cad-shell"
+
 /** GeWu 对齐覆盖 + 面板收起规则（仅令牌与上游类名锚点） */
 const CAD_UI_CSS = `
 /* ===== 工具栏 → GeWu 紧凑按钮语言 ===== */
-.cad-toolbar {
+${S} .cad-toolbar {
   min-height: 40px;
   padding: 0 10px;
   gap: 10px;
   border-bottom: 1px solid var(--color-border);
   background: var(--color-bg-primary);
 }
-.cad-tools { gap: 6px; padding: 4px 0; }
+${S} .cad-tools { gap: 6px; padding: 4px 0; }
 /* 幽灵款（toolbar.md §9：宿主工具栏自带 hover，禁整排 buttonStyle 边框） */
-.cad-tools button {
+${S} .cad-tools button {
   min-width: 0;
   min-height: 26px;
   height: 26px;
@@ -42,49 +51,49 @@ const CAD_UI_CSS = `
   letter-spacing: 0;
   transition: background-color var(--transition-fast), color var(--transition-fast);
 }
-.cad-tools button:hover {
+${S} .cad-tools button:hover {
   background: var(--color-bg-secondary);
   color: var(--color-primary);
 }
-.cad-tools button:disabled { cursor: not-allowed; opacity: 0.4; }
-.cad-tools button.cad-color-mode { min-width: 0; }
-.cad-tools button.cad-color-mode[aria-pressed='true'] {
+${S} .cad-tools button:disabled { cursor: not-allowed; opacity: 0.4; }
+${S} .cad-tools button.cad-color-mode { min-width: 0; }
+${S} .cad-tools button.cad-color-mode[aria-pressed='true'] {
   background: var(--color-primary);
   border-color: var(--color-primary);
   color: var(--color-on-primary);
 }
-.cad-zoom {
+${S} .cad-zoom {
   color: var(--color-text-secondary);
   font-weight: 600;
   min-width: 44px;
   text-align: center;
 }
-.cad-meta span {
+${S} .cad-meta span {
   background: transparent;
   padding: 0;
   color: var(--color-text-disabled);
   font-weight: 600;
 }
 /* 面板开关（本模块注入）——激活态 = GeWu 主色实底 */
-.cad-tools button.gv-panel-toggle[aria-pressed='true'] {
+${S} .cad-tools button.gv-panel-toggle[aria-pressed='true'] {
   background: var(--color-primary);
   border-color: var(--color-primary);
   color: var(--color-on-primary);
 }
-.cad-tools button.gv-panel-toggle:hover[aria-pressed='true'] {
+${S} .cad-tools button.gv-panel-toggle:hover[aria-pressed='true'] {
   color: var(--color-on-primary);
 }
 
 /* ===== 画布区 → GeWu 卡片语言 ===== */
-.cad-body { background: var(--color-bg-secondary); }
-.cad-canvas-wrap {
+${S} .cad-body { background: var(--color-bg-secondary); }
+${S} .cad-canvas-wrap {
   margin: 8px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
   background: #ffffff;
 }
-.cad-state {
+${S} .cad-state {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-md);
@@ -93,43 +102,34 @@ const CAD_UI_CSS = `
 }
 
 /* ===== 侧栏 → GeWu 面板语言 ===== */
-.cad-layers, .cad-inspector {
+${S} .cad-layers, ${S} .cad-inspector {
   background: var(--color-bg-primary);
   border-color: var(--color-border);
 }
-.cad-layers-head { color: var(--color-text-primary); }
-.cad-layers button { border-radius: var(--radius-sm); font-weight: 600; }
-.cad-inspector dl div {
+${S} .cad-layers-head { color: var(--color-text-primary); }
+${S} .cad-layers button { border-radius: var(--radius-sm); font-weight: 600; }
+${S} .cad-inspector dl div {
   border-radius: var(--radius-sm);
   background: var(--color-bg-secondary);
 }
 
 /* ===== 面板收起（默认收起，开关展开；REQUIREMENTS §10 组合方案） ===== */
-.cad-shell.gv-hide-layers .cad-layers { display: none; }
-.cad-shell.gv-hide-inspector .cad-inspector { display: none; }
-.cad-shell.gv-hide-layers.gv-hide-inspector .cad-body { grid-template-columns: minmax(0, 1fr); }
-.cad-shell.gv-hide-inspector:not(.gv-hide-layers) .cad-body {
+${S}.gv-hide-layers .cad-layers { display: none; }
+${S}.gv-hide-inspector .cad-inspector { display: none; }
+${S}.gv-hide-layers.gv-hide-inspector .cad-body { grid-template-columns: minmax(0, 1fr); }
+${S}.gv-hide-inspector:not(.gv-hide-layers) .cad-body {
   grid-template-columns: minmax(176px, 236px) minmax(0, 1fr);
 }
-.cad-shell.gv-hide-layers:not(.gv-hide-inspector) .cad-body {
+${S}.gv-hide-layers:not(.gv-hide-inspector) .cad-body {
   grid-template-columns: minmax(0, 1fr) minmax(142px, 176px);
 }
-/* 窄容器强制收起（沿用上游容器查询阈值；上游只覆盖了工具栏，此处补面板）。
-   关键：隐藏面板的同时必须强制单列网格——否则空列轨道占位，画布被挤成窄条
-   （真机截图复现：面板"展开"但内容不可见，画布仅 ~200px 宽） */
-@container file-viewer-cad (max-width: 600px) {
-  .cad-shell .cad-body,
-  .cad-shell.without-layers { grid-template-columns: minmax(0, 1fr) !important; }
-  .cad-shell .cad-layers,
-  .cad-shell .cad-inspector { display: none !important; }
-  /* 开关此时无效果（面板被容器查询强制收起），置灰防误导 */
-  .cad-shell .cad-tools button.gv-panel-toggle { opacity: 0.4; pointer-events: none; }
-  .cad-shell .cad-canvas-wrap { margin: 4px; }
-}
+/* 窄容器行为（ui-guidelines §3.1）：默认态即收起（画布占满）；用户显式展开优先——
+   不做容器查询强制禁用（真机反馈：约 500px 容器下开关被判死按钮，"图层/结构无效"）。
+   窄容器下展开面板由用户自担（画布收窄），与桌面 CAD 通用行为一致 */
 
 /* ===== 暗色主题：上游 [data-viewer-theme='dark'] 已覆盖配色，
    本覆盖仅在暗色下微调画布卡片描边 ===== */
-[data-viewer-theme='dark'] .cad-canvas-wrap {
+[data-viewer-theme='dark'] ${S} .cad-canvas-wrap {
   background: #0b0f16;
 }
 `

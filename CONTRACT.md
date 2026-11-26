@@ -63,6 +63,9 @@ external: ["react", "react-dom", "react/jsx-runtime", "plugin-protocol", "kmgr-a
 **安全机制**（全部已实现）：构建期锚点校验（`scripts/prepare-cad-assets.mjs`，命中≠1 即构建失败）；
 运行时回退（覆盖失效时退回上游原生样式，无功能性破坏，选择器全部锚定公开类名）；
 截图回归（验收基线见 REQUIREMENTS §5）；修改声明见 THIRD-PARTY-NOTICES「对上游组件的修改声明」。
+**特异性策略**：覆盖规则统一 `.cad-shell.cad-shell` 双类名前缀（0-3-x > 上游最高 0-2-1），
+不依赖注入顺序——真机发现上游会在生命周期内重新插入 `<style>`，同特异性时后到者胜，
+顺序依赖会导致覆盖整体回退（2026-11-26 真机复现修复）。
 
 **多实例隔离**：面板收起状态存于各实例 shell 的 classList、开关 aria-pressed 为实例级 DOM 状态，
 **无全局单例**；色彩模式为上游渲染器实例内部状态（各自隔离）；仅提示条「不再显示」为
