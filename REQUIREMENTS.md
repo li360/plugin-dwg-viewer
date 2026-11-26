@@ -85,3 +85,23 @@
 本仓库独立提交（`type(scope): 中文描述`）；任何操作不得 `git add` 到 `MyProj`、
 `plugin-office-viewer` 或其他仓库。github.com 直连被阻时可用 Git Data API 回放推送
 （已验证模式，脚本要点：逐提交 blob→tree→commit，最终树哈希与本地 HEAD 校验）。
+
+## 9. 主项目反馈项（2026-11-26 登记，待排期）
+
+| # | 诉求 | 说明 | 影响 |
+|---|------|------|------|
+| 1 | `kmgr.writeFileBytes(path, base64)` | kmgr-api 缺二进制写 API（`writeTextFile` 会损坏二进制）；Rust 端 `write_file_bytes` 命令已存在（plugin-export 直接 invoke 使用），仅缺前端封装 + 能力校验。本插件 manifest 同步加 `kmgr:write` | CAD 导出 PNG/JPEG 的前置；office 系导出亦可受益 |
+| 2 | 插件可用的二进制导出目标目录约定 | 沿用 GeWu 既有惯例：.pack 内文件 → `<pkgAbs>/exports/`（`resolveFilePackage`+`getPackageAbsPath`）；独立文件 → 同级 `exports/`。导出结果自动进入既有「导出管理面板」，零宿主改动 | 插件导出语义与宿主一致 |
+
+## 10. UI 决策记录（2026-11-26，与上游讨论后定稿）
+
+**面板与状态栏（原生优先）**：
+- 上游 API 诉求顺序：**先 container query**（面板感知容器宽度自动收放，根因是响应式缺失），**再 panels 配置键**（显式覆盖兜底）；
+- CSS 注入仅作过渡：必须版本守卫（锚点选择器随 cad-viewer 版本校验，升级失效即构建报错）、记录进 CONTRACT、**不得隐藏 `.cad-warning` 解析警告**；
+- 组合方案：面板按容器宽度自动收起（窄容器收为细条可展开，宽容器保持完整）；完整统计留在查看器内折叠面板/浮层；
+- 状态栏摘要（实体/块一行）仅在「面板收起后保留最小信息」诉求成立时做，语义 = **最近打开的 CAD 文档**（last-writer-wins），dispose 归零；若走此路线，先推动上游暴露 summary API（从 DOM 抽数字过脆）。
+
+**PNG/JPEG → GeWu 导出整合**：
+- 短期（P0）：`showImageExport: false` 隐藏无效按钮 + `toolbar.print/zoom:false`；
+- 中期（待反馈项 #1 落地）：按钮恢复并接管为「导出到 exports/」——拦截 cad 工具栏 PNG/JPEG 点击（capture 阶段）→ canvas 快照 → 按 GeWu 导出惯例写入 → toast 反馈；导出文件自动出现在宿主导出管理面板。
+
