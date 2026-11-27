@@ -3,17 +3,19 @@
  *
  * 路由依据是扩展名（宿主按 preferredExtensions 路由），插件内做二次校验：
  * 1. 扩展名 → 格式族映射
- * 2. 文件大小上限（DWG 100MB / DXF 50MB——DXF 逐行文本内存放大率高，从严）
+ * 2. 文件大小上限（DWG 100MB / DXF 50MB——DXF 逐行文本内存放大率高，从严；DWF 50MB）
  * 3. 魔数校验（防止"改名的错误文件"被硬渲染）
  */
 
 /** 格式族 */
-export type CadFormatFamily = "dwg" | "dxf"
+export type CadFormatFamily = "dwg" | "dxf" | "dwf"
 
 /** 扩展名 → 格式族。键必须小写、带点 */
 const FORMAT_BY_EXT: Readonly<Record<string, CadFormatFamily>> = {
   ".dwg": "dwg",
   ".dxf": "dxf",
+  ".dwf": "dwf",
+  ".dwfx": "dwf",
 }
 
 /** 宿主路由声明用扩展名清单（旧契约 preferredExtensions） */
@@ -23,6 +25,7 @@ export const PREFERRED_EXTENSIONS: string[] = Object.keys(FORMAT_BY_EXT)
 export const MAX_FILE_SIZE: Readonly<Record<CadFormatFamily, number>> = {
   dwg: 100_000_000,
   dxf: 50_000_000,
+  dwf: 50_000_000,
 }
 
 /**
@@ -46,7 +49,7 @@ const BINARY_DXF_SENTINEL = "AutoCAD Binary DXF\r\n\u001a\u0000"
 
 /** 魔数校验结果 */
 export type MagicCheckResult =
-  | { ok: true; container: "dwg" | "dxf"; version?: string }
+  | { ok: true; container: "dwg" | "dxf" | "dwf"; version?: string }
   | { ok: false; reason: "unknown" | "too-short" | "mismatch" | "unsupported-version" }
 
 function asciiPrefix(bytes: Uint8Array, n: number): string {
@@ -63,10 +66,20 @@ function looksLikeTextDxf(bytes: Uint8Array): boolean {
   return /^0\s*[\r\n]+\s*SECTION/.test(head)
 }
 
+/** DWF 头签名（W3C WHIP 提案格式；DWF 6.x 起后面紧跟 ZIP 容器） */
+const DWF_SIGNATURE = "(DWF V"
+/** ZIP 魔数：DWFx（OPC/XPS 容器）或部分 DWF 6.x */
+const DWF_ZIP_MAGIC = [0x50, 0x4b, 0x03, 0x04] as const
+
+function isZipMagic(bytes: Uint8Array): boolean {
+  return bytes[0] === DWF_ZIP_MAGIC[0] && bytes[1] === DWF_ZIP_MAGIC[1] && bytes[2] === DWF_ZIP_MAGIC[2] && bytes[3] === DWF_ZIP_MAGIC[3]
+}
+
 /**
  * 校验文件魔数。
  * .dwg：前 6 字节必须是已知 AC10xx 版本码；
- * .dxf：二进制 DXF 哨兵，或文本形态 "0\nSECTION"。
+ * .dxf：二进制 DXF 哨兵，或文本形态 "0\nSECTION"；
+ * .dwf/.dwfx：`(DWF V` 头签名（DWF 全版本），或 ZIP 容器（DWFx/DWF 6.x OPC）。
  */
 export function checkMagic(family: CadFormatFamily, bytes: Uint8Array): MagicCheckResult {
   if (bytes.length < 16) return { ok: false, reason: "too-short" }
@@ -79,6 +92,13 @@ export function checkMagic(family: CadFormatFamily, bytes: Uint8Array): MagicChe
     }
     if (!DWG_VERSIONS.includes(version)) return { ok: false, reason: "unsupported-version" }
     return { ok: true, container: "dwg", version }
+  }
+
+  if (family === "dwf") {
+    const sig = asciiPrefix(bytes, 6)
+    if (sig === DWF_SIGNATURE) return { ok: true, container: "dwf", version: asciiPrefix(bytes, 12) }
+    if (isZipMagic(bytes)) return { ok: true, container: "dwf", version: "dwfx-opc" }
+    return { ok: false, reason: "unknown" }
   }
 
   // family === "dxf"

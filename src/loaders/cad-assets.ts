@@ -14,6 +14,7 @@
 import { CAD_WORKER_SRC } from "../assets/generated/cad-worker"
 import { CAD_GLUE_SRC } from "../assets/generated/cad-glue"
 import { CAD_WASM_GZIP_BASE64 } from "../assets/generated/cad-wasm"
+import { CAD_DWF_WASM_GZIP_BASE64 } from "../assets/generated/cad-dwf-wasm"
 
 /** worker 文本 patch 锚点——与 prepare-cad-assets.mjs 保持一致（构建期已校验命中次数） */
 const PATCH_NEEDLES: ReadonlyArray<readonly [string, string]> = [
@@ -46,6 +47,8 @@ export interface CadBlobAssets {
   workerUrl: string
   /** wasm Blob URL（作为 options.cad.wasmPath 传入；patch 后 worker 直接 fetch 它） */
   wasmPath: string
+  /** DWF 渲染 wasm Blob URL（options.cad.dwfWasmUrl，M9；dwf/dwfx 打开时由 renderer 内部消费） */
+  dwfWasmUrl: string
   /** 释放全部 Blob URL（卸载时调用，避免内存泄漏） */
   dispose(): void
 }
@@ -61,8 +64,10 @@ export async function acquireCadBlobAssets(): Promise<CadBlobAssets> {
     return cached
   }
   const wasmBytes = await gunzip(base64ToBytes(CAD_WASM_GZIP_BASE64))
+  const dwfWasmBytes = await gunzip(base64ToBytes(CAD_DWF_WASM_GZIP_BASE64))
   const glueUrl = URL.createObjectURL(new Blob([CAD_GLUE_SRC], { type: "text/javascript" }))
   const wasmUrl = URL.createObjectURL(new Blob([wasmBytes as unknown as BlobPart], { type: "application/wasm" }))
+  const dwfWasmUrl = URL.createObjectURL(new Blob([dwfWasmBytes as unknown as BlobPart], { type: "application/wasm" }))
 
   let patched = CAD_WORKER_SRC
   for (const [needle, replacement] of PATCH_NEEDLES) {
@@ -76,12 +81,14 @@ export async function acquireCadBlobAssets(): Promise<CadBlobAssets> {
   cached = {
     workerUrl,
     wasmPath: wasmUrl,
+    dwfWasmUrl,
     dispose() {
       refCount--
       if (refCount > 0 || !cached) return
       URL.revokeObjectURL(workerUrl)
       URL.revokeObjectURL(glueUrl)
       URL.revokeObjectURL(wasmUrl)
+      URL.revokeObjectURL(dwfWasmUrl)
       cached = null
     },
   }

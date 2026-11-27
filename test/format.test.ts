@@ -23,18 +23,21 @@ const ZIP = new Uint8Array([0x50, 0x4b, 0x03, 0x04, 0x14, 0x00, 0x00, 0x00, 0, 0
 const JUNK = new Uint8Array(32).fill(0x7f)
 
 describe("formatForExt", () => {
-  it("映射 dwg/dxf 到格式族", () => {
+  it("映射 dwg/dxf/dwf 到格式族", () => {
     expect(formatForExt(".dwg")).toBe("dwg")
     expect(formatForExt(".dxf")).toBe("dxf")
+    expect(formatForExt(".dwf")).toBe("dwf")
+    expect(formatForExt(".dwfx")).toBe("dwf")
     expect(formatForExt(".docx")).toBeNull()
     expect(formatForExt(".step")).toBeNull()
   })
   it("大小写不敏感", () => {
     expect(formatForExt(".DWG")).toBe("dwg")
     expect(formatForExt(".DXF")).toBe("dxf")
+    expect(formatForExt(".DWFx")).toBe("dwf")
   })
   it("PREFERRED_EXTENSIONS 覆盖全部映射键", () => {
-    expect(PREFERRED_EXTENSIONS.slice().sort()).toEqual([".dwg", ".dxf"])
+    expect(PREFERRED_EXTENSIONS.slice().sort()).toEqual([".dwf", ".dwfx", ".dwg", ".dxf"])
   })
 })
 
@@ -75,15 +78,37 @@ describe("checkMagic", () => {
   it("DXF 无关文件 → unknown", () => {
     expect(checkMagic("dxf", JUNK)).toEqual({ ok: false, reason: "unknown" })
   })
+
+  it("识别 DWF 头签名（(DWF V，DWF 6.x 后跟 ZIP 体）", () => {
+    const dwf6 = new TextEncoder().encode("(DWF V06.00)PK\x03\x04-rest-of-file")
+    expect(checkMagic("dwf", dwf6)).toEqual({ ok: true, container: "dwf", version: "(DWF V06.00)" })
+    const classic = new TextEncoder().encode("(DWF V00.55)some-legacy-w2d-body")
+    expect(checkMagic("dwf", classic)).toEqual({ ok: true, container: "dwf", version: "(DWF V00.55)" })
+  })
+  it("识别 DWFx（OPC/XPS ZIP 容器）", () => {
+    const dwfx = new Uint8Array([0x50, 0x4b, 0x03, 0x04, 0x14, 0x00, 0x02, 0x00, 0x08, 0x00, 0x78, 0x7c, 0x98, 0x44, 0x80, 0x50])
+    expect(checkMagic("dwf", dwfx)).toEqual({ ok: true, container: "dwf", version: "dwfx-opc" })
+  })
+  it("拒绝伪装成 .dwf 的 DWG/无关文件", () => {
+    expect(checkMagic("dwf", DWG_R2000)).toEqual({ ok: false, reason: "unknown" })
+    expect(checkMagic("dwf", JUNK)).toEqual({ ok: false, reason: "unknown" })
+  })
+  it("DWG 魔数不接受 DWF 头（反向伪装）", () => {
+    const dwf6 = new TextEncoder().encode("(DWF V06.00)PK\x03\x04-rest-of-file")
+    expect(checkMagic("dwg", dwf6)).toEqual({ ok: false, reason: "unknown" })
+  })
 })
 
 describe("isOversize", () => {
-  it("dwg 上限 100MB，dxf 上限 50MB", () => {
+  it("dwg 上限 100MB，dxf/dwf 上限 50MB", () => {
     expect(isOversize("dwg", 100_000_000)).toBe(false)
     expect(isOversize("dwg", 100_000_001)).toBe(true)
     expect(isOversize("dxf", 50_000_000)).toBe(false)
     expect(isOversize("dxf", 50_000_001)).toBe(true)
+    expect(isOversize("dwf", 50_000_000)).toBe(false)
+    expect(isOversize("dwf", 50_000_001)).toBe(true)
     expect(MAX_FILE_SIZE.dwg).toBe(100_000_000)
+    expect(MAX_FILE_SIZE.dwf).toBe(50_000_000)
   })
 })
 
@@ -94,7 +119,8 @@ describe("杂项", () => {
   })
   it("isSupportedExt", () => {
     expect(isSupportedExt(".dxf")).toBe(true)
-    expect(isSupportedExt(".dwf")).toBe(false) // v0.1 范围外
+    expect(isSupportedExt(".dwf")).toBe(true) // M9 起
+    expect(isSupportedExt(".dwfx")).toBe(true)
   })
   it("isUsableBinary 仅接受 Uint8Array 预载内容", () => {
     expect(isUsableBinary(new Uint8Array(4))).toBe(true)

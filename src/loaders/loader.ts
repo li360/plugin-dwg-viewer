@@ -261,6 +261,8 @@ export function getAdapter(family: CadFormatFamily): RenderAdapter {
                 cad: {
                   workerUrl: cadAssets.workerUrl,
                   wasmPath: cadAssets.wasmPath,
+                  // DWF 渲染 wasm（M9；dwf/dwfx 时 renderer 内部路由 DwfLoader 消费）
+                  dwfWasmUrl: cadAssets.dwfWasmUrl,
                   // 初始色彩模式跟随宿主主题（UI 评估 P2：浅色宿主配黑画布视觉断裂）
                   // 浅色→黑白（白底线稿），深色→彩色（'source'，黑底）；用户仍可经工具栏切换
                   colorMode: theme === "dark" ? "source" : "monochrome",

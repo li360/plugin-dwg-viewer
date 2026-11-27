@@ -29,7 +29,7 @@ window.addEventListener("error", (e) => window.__errors.push(String(e.error ?? e
 window.addEventListener("unhandledrejection", (e) => window.__errors.push("rej:" + String(e.reason)))
 
 const assets = await loadCadAssets("/wasm/cad/0.8.4/")
-const { workerUrl, wasmPath } = makeBlobAssets(assets)
+const { workerUrl, wasmPath, dwfWasmUrl } = makeBlobAssets(assets)
 const buffer = await (await fetch("/samples/" + file)).arrayBuffer()
 
 mountViewer(
@@ -47,7 +47,7 @@ mountViewer(
       toolbar: { download: false, exportHtml: false, theme: false, print: false, zoom: false },
       theme,
       // 色彩模式默认跟随宿主主题（与 loader 同逻辑）
-      cad: { workerUrl, wasmPath, colorMode: theme === "dark" ? "source" : "monochrome", showImageExport: false },
+      cad: { workerUrl, wasmPath, dwfWasmUrl, colorMode: theme === "dark" ? "source" : "monochrome", showImageExport: false },
       hooks: {
         onLoadComplete: () => {
           // 与 loader 同接线：定位 Shadow 宿主 → 安装 cad-css 覆盖 + 面板开关

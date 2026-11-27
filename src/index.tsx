@@ -37,6 +37,8 @@ type ViewState =
 const FILE_ICONS: Record<string, string> = {
   ".dwg": "file-image",
   ".dxf": "file-code",
+  ".dwf": "file-image",
+  ".dwfx": "file-image",
 }
 
 /** 提示条「不再显示」持久化键（UI 评估 B3：跨会话记忆，减少顶部 chrome 占用） */
@@ -62,6 +64,14 @@ const DOCUMENT_TYPES: DocumentTypeContribution[] = [
     maxFileSize: MAX_FILE_SIZE.dxf,
     label: "AutoCAD 交换格式 (DXF)",
     icon: "file-code",
+  },
+  {
+    extensions: [".dwf", ".dwfx"],
+    role: "viewer",
+    binary: true,
+    maxFileSize: MAX_FILE_SIZE.dwf,
+    label: "DWF 图纸 (DWF/DWFx)",
+    icon: "file-image",
   },
 ]
 
@@ -218,7 +228,7 @@ export function CadViewer(_ctx: PluginContext) {
 
   const fidelityText = useMemo(() => {
     if (!activeFamily) return ""
-    const key: StringKey = activeFamily === "dwg" ? "dwg-viewer.fidelity.dwg" : "dwg-viewer.fidelity.dxf"
+    const key: StringKey = `dwg-viewer.fidelity.${activeFamily}` as StringKey
     return t(key)
   }, [activeFamily])
 

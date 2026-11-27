@@ -133,6 +133,46 @@ ${S}.gv-hide-layers:not(.gv-hide-inspector) .cad-body {
    窄容器下展开面板由用户自担（画布收窄），与桌面 CAD 通用行为一致 */
 
 /* ===== 暗色主题：画布底色走 var(--color-bg-primary)（主题令牌自动切换），无硬编码 ===== */
+
+/* ===== DWF native（dwf-viewer）GeWu 对齐（M9） =====
+   renderer-cad 内联样式硬编码 system-ui/#fff/#05070d；只动 chrome（顶栏/结构树/状态），
+   画布底色不动（DWF 深底是引擎的画布语义）。上游令牌化后本节删除（同 L3 到期条件） */
+${S} .cad-viewer-native-host .dwfv-root {
+  font-family: var(--font-family-ui);
+  color: var(--color-text-primary);
+}
+${S} .cad-viewer-native-host .dwfv-toolbar {
+  background: var(--color-bg-panel);
+  border-bottom: 1px solid var(--color-border);
+}
+${S} .cad-viewer-native-host .dwfv-toolbar button,
+${S} .cad-viewer-native-host .dwfv-toolbar select {
+  color: var(--color-text-secondary);
+  background: var(--color-bg-input);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-xs);
+  font-weight: 400;
+}
+${S} .cad-viewer-native-host .dwfv-toolbar button:hover,
+${S} .cad-viewer-native-host .dwfv-toolbar select:hover {
+  color: var(--color-text-primary);
+  background: var(--color-bg-hover);
+}
+${S} .cad-viewer-native-host .dwfv-status {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+}
+${S} .cad-viewer-native-host .dwfv-tree {
+  background: var(--color-bg-panel);
+  border-right: 1px solid var(--color-border);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-xs);
+}
+${S} .cad-viewer-native-host .dwfv-tree-stats,
+${S} .cad-viewer-native-host .dwfv-tree-meta {
+  color: var(--color-text-secondary);
+}
 `
 
 /** 面板开关注入（幂等；默认双收起） */
