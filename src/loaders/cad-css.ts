@@ -144,6 +144,7 @@ ${S} .cad-viewer-native-host .dwfv-root {
 ${S} .cad-viewer-native-host .dwfv-toolbar {
   background: var(--color-bg-panel);
   border-bottom: 1px solid var(--color-border);
+  flex-wrap: nowrap;
 }
 ${S} .cad-viewer-native-host .dwfv-toolbar button,
 ${S} .cad-viewer-native-host .dwfv-toolbar select {
@@ -173,10 +174,31 @@ ${S} .cad-viewer-native-host .dwfv-tree-stats,
 ${S} .cad-viewer-native-host .dwfv-tree-meta {
   color: var(--color-text-secondary);
 }
+
+/* ===== DWF 双工具栏收敛（真机反馈 2026-11-27：cad-toolbar + dwfv-toolbar 重复） =====
+   dwfv-toolbar 的 −/+/适配 与 cad-toolbar 完全重复；qps 状态与状态栏冗余。
+   保留页选择器（select，DwfLoader 无页切换 API，仅此入口）；按钮/状态隐藏 */
+${S} .cad-viewer-native-host .dwfv-toolbar button,
+${S} .cad-viewer-native-host .dwfv-status {
+  display: none;
+}
+
+/* ===== classic DWF 无结构树 → workspace 恒定两列留 220-300px 空列，画布不满 ===== */
+${S} .cad-viewer-native-host .dwfv-workspace:not(:has(.dwfv-tree)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* ===== cad-toolbar 窄容器溢出保护（真机反馈：图层/结构按钮被挤出不可见） ===== */
+${S} .cad-toolbar {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
 `
 
-/** 面板开关注入（幂等；默认双收起） */
-function installPanelToggles(shell: Element, labels: { layers: string; inspector: string }): void {
+/** 面板开关注入（幂等；默认双收起）。
+ *  layers 为 null 时不注入图层开关（DWF 引擎无图层数据，面板空壳——真机反馈 2026-11-27） */
+function installPanelToggles(shell: Element, labels: { layers: string | null; inspector: string }): void {
   const tools = shell.querySelector(".cad-tools")
   if (!tools || tools.querySelector(".gv-panel-toggle")) return
   shell.classList.add("gv-hide-layers", "gv-hide-inspector")
@@ -195,17 +217,20 @@ function installPanelToggles(shell: Element, labels: { layers: string; inspector
     return btn
   }
 
-  tools.append(
-    makeToggle("gv-toggle-layers", "gv-hide-layers", labels.layers),
-    makeToggle("gv-toggle-inspector", "gv-hide-inspector", labels.inspector),
-  )
+  if (labels.layers !== null) {
+    tools.append(makeToggle("gv-toggle-layers", "gv-hide-layers", labels.layers))
+  }
+  tools.append(makeToggle("gv-toggle-inspector", "gv-hide-inspector", labels.inspector))
 }
 
 /**
  * 安装 CAD shell 界面对齐（onLoadComplete 后调用；幂等）
  * @param root viewer ShadowRoot（findShadowHost 取得）
  */
-export function installCadShellUi(root: ShadowRoot, labels: { layers: string; inspector: string }): void {
+export function installCadShellUi(
+  root: ShadowRoot,
+  labels: { layers: string | null; inspector: string },
+): void {
   const doc = root.ownerDocument ?? document
   if (!root.querySelector("style[data-gv-cad-ui]")) {
     const style = doc.createElement("style")

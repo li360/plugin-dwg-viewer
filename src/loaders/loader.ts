@@ -276,7 +276,8 @@ export function getAdapter(family: CadFormatFamily): RenderAdapter {
                     const host = findShadowHost(req.container)
                     if (host?.shadowRoot) {
                       installCadShellUi(host.shadowRoot, {
-                        layers: t("dwg-viewer.panel.layers"),
+                        // DWF 引擎无图层数据 → 不注入图层开关（面板空壳）
+                        layers: req.family === "dwf" ? null : t("dwg-viewer.panel.layers"),
                         inspector: t("dwg-viewer.panel.inspector"),
                       })
                     }
