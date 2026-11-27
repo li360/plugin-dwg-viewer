@@ -45,9 +45,9 @@
 | **M2** | **spike：Blob URL 环境下 cad-viewer 可行性**（worker-backed 架构与 LibreDWG WASM 的加载方式是最高风险——office 插件已证实 `new URL(import.meta.url)` 在 blob: 下必然失败；验证 worker 可否禁用、wasm 加载路径、实测体积、DXF 真渲染冒烟）；输出验证记录到 `docs/renderer-evaluation.md` | 选型定稿 |
 | M3 | 核心实现完善：CAD 渲染适配器真实接入、spike 发现问题的修复 | 功能完整 |
 | M4 | 测试：§6.1 单测全绿（基线：office 插件 27 项模式）——✅ **2026-11-27 完成**：42 项（format 17 + loader 25，超基线） | 测试报告 |
-| M5 | 宿主端到端：本地安装 → §6.3 逐项验收 | 验收记录 |
-| M6 | Release v0.1.0（合规 banner 已内建） | Release |
-| M7 | registry 上架（直推模式） | 条目上线 |
+| M5 | 宿主端到端：本地安装 → §6.3 逐项验收——✅ **2026-11-27 通过**（dwg/DWF 全功能真机验收） | 验收记录 |
+| M6 | Release v0.1.0（合规 banner 已内建）——✅ **2026-11-27 发布 v0.2.0**（含 DWF，版本语义 minor）；GitHub Release v0.2.0 + gewu-plugin.zip(2719KB)/update.json | Release |
+| M7 | registry 上架（直推模式）——✅ **2026-11-27 上线**：gewu-plugins-registry d7952c4，条目 plugin-dwg-viewer 0.2.0 | 条目上线 |
 | **M9（v0.3.0，评估通过）** | **.dwf/.dwfx/.xps 格式支持**——✅ **2026-11-27 spike 实证 + 接线完成**（见 §11；46 项单测全绿，产物 5317KB；真机验收待用户） | spike + 实施记录 |
 
 ## 5. 验收标准（v0.1）
