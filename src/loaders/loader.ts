@@ -13,7 +13,7 @@ import type { FileViewerOptions } from "@file-viewer/core"
 import type { KmgrApi } from "kmgr-api"
 import { getHostTheme, applyViewerThemeBridge } from "../host-theme"
 import { t, getViewerLocale } from "../strings"
-import type { CadFormatFamily } from "../format"
+import { extOf, type CadFormatFamily } from "../format"
 import { acquireCadBlobAssets, type CadBlobAssets } from "./cad-assets"
 import { installCadShellUi } from "./cad-css"
 
@@ -264,8 +264,14 @@ export function getAdapter(family: CadFormatFamily): RenderAdapter {
                   // DWF 渲染 wasm（M9；dwf/dwfx 时 renderer 内部路由 DwfLoader 消费）
                   dwfWasmUrl: cadAssets.dwfWasmUrl,
                   // 初始色彩模式跟随宿主主题（UI 评估 P2：浅色宿主配黑画布视觉断裂）
-                  // 浅色→黑白（白底线稿），深色→彩色（'source'，黑底）；用户仍可经工具栏切换
-                  colorMode: theme === "dark" ? "source" : "monochrome",
+                  // 浅色→黑白（白底线稿），深色→彩色（'source'，黑底）；用户仍可经工具栏切换。
+                  // 3D 族默认彩色（用户确认 2026-11-27）：DWFx（OPC 容器，.dwfx）
+                  // 的 w3d-model 在黑白模式下呈纯黑实体，故默认 source；
+                  // classic DWF（.dwf）保持黑白线稿语义
+                  colorMode:
+                    theme === "dark" || (req.family === "dwf" && extOf(req.fileName) === ".dwfx")
+                      ? "source"
+                      : "monochrome",
                   ...(canExport ? {} : { showImageExport: false }),
                 },
                 hooks: {

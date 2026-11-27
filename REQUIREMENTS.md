@@ -139,11 +139,12 @@
 
 > **2026-11-27 当日实施完成**：样本实证（blocks_and_tables.dwf classic / robot-arm.dwfx
 > 均渲染成功，`load-complete` + cad 工具栏接管确认）→ 全部接线落地（format/manifest
-> documentTypes/资产管线/loader/cad-css `.dwfv-*` 对齐/文案）→ 46 项单测全绿。
-> 已知项：① DWFx 3D 模型（w3d-model）在黑白模式下呈纯黑实体——与线稿黑白语义的
-> 适配待观察，必要时对 3D 族默认 source；② .xps 扩展名未路由（DwfLoader 支持
-> xps 容器，但宿主把 .xps 归文档域，暂不路由）；③ `.dwfv-*` 对齐仅覆盖 chrome
-> （顶栏/树/状态），画布深底为引擎语义不动。
+> documentTypes/资产管线/loader/cad-css `.dwfv-*` 对齐/文案）→ **真机验收通过**
+> （多页切换流畅、结构面板数据正确、双工具栏收敛/无树单列/图层空面板三修生效）→
+> 48 项单测全绿。已知项：① ~~DWFx 3D 黑白模式纯黑~~ ✅ 已解决——DWFx（OPC 容器）
+> 默认彩色 source、classic DWF 保持黑白（用户确认 2026-11-27）；② .xps 扩展名未路由
+> （DwfLoader 支持 xps 容器，但宿主把 .xps 归文档域，暂不路由）；③ `.dwfv-*` 对齐
+> 仅覆盖 chrome（顶栏/树/状态），画布深底为引擎语义不动。
 
 **关键发现（node_modules 实证）**：上游已内置完整 DWF 管线，无需引擎层新开发——
 - `@flyfish-dev/cad-viewer` 已有 `loaders/dwf/DwfLoader`：formats `["dwf","dwfx","xps"]`，

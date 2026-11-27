@@ -62,7 +62,7 @@ function makeRequest(exportCtx?: CadExportContext) {
 /** 假 Blob 资产（dispose 可断言） */
 function fakeAssets() {
   const dispose = vi.fn()
-  return { workerUrl: "blob:worker", wasmPath: "blob:wasm", dispose }
+  return { workerUrl: "blob:worker", wasmPath: "blob:wasm", dwfWasmUrl: "blob:dwf-wasm", dispose }
 }
 
 /**
@@ -217,6 +217,31 @@ describe("CAD 选项接线（cad 选项契约）", () => {
     const opts = (mockedMount.mock.calls[0][1] as unknown as { options: { cad: Record<string, unknown> } }).options
     expect(opts.cad.colorMode).toBe("source")
     expect("showImageExport" in opts.cad).toBe(false)
+    hooks!.onLoadComplete({})
+    await promise
+  })
+
+  it("DWFx（纯 OPC 容器）浅色宿主默认彩色（3D 族默认 source，用户确认 2026-11-27）", async () => {
+    const adapter = getAdapter("dwf")
+    const dwfxBytes = new Uint8Array([0x50, 0x4b, 0x03, 0x04, 0x14, 0x00, 0x02, 0x00, 0x08, 0x00, 0x78, 0x7c, 0x98, 0x44, 0x80, 0x50])
+    const promise = adapter.render({ ...makeRequest(), family: "dwf", fileName: "robot-arm.dwfx", bytes: dwfxBytes })
+    await tick()
+    const call = mockedMount.mock.calls[mockedMount.mock.calls.length - 1]!
+    const opts = (call[1] as unknown as { options: { cad: Record<string, unknown> } }).options
+    expect(opts.cad.colorMode).toBe("source")
+    expect(opts.cad.dwfWasmUrl).toBe("blob:dwf-wasm")
+    hooks!.onLoadComplete({})
+    await promise
+  })
+
+  it("classic DWF（(DWF V 头）浅色宿主保持黑白线稿语义", async () => {
+    const adapter = getAdapter("dwf")
+    const dwfBytes = new TextEncoder().encode("(DWF V06.00)PK\x03\x04-rest-of-file")
+    const promise = adapter.render({ ...makeRequest(), family: "dwf", fileName: "blocks_and_tables.dwf", bytes: dwfBytes })
+    await tick()
+    const call = mockedMount.mock.calls[mockedMount.mock.calls.length - 1]!
+    const opts = (call[1] as unknown as { options: { cad: Record<string, unknown> } }).options
+    expect(opts.cad.colorMode).toBe("monochrome")
     hooks!.onLoadComplete({})
     await promise
   })
