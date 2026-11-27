@@ -48,6 +48,7 @@
 | M5 | 宿主端到端：本地安装 → §6.3 逐项验收 | 验收记录 |
 | M6 | Release v0.1.0（合规 banner 已内建） | Release |
 | M7 | registry 上架（直推模式） | 条目上线 |
+| **M9（v0.3.0，评估通过）** | **.dwf/.dwfx/.xps 格式支持**——见 §11 DWF 接线方案（2026-11-27 评估：上游已内置 DwfLoader 管线，可行性高） | spike + 实施记录 |
 
 ## 5. 验收标准（v0.1）
 
@@ -132,5 +133,30 @@
 
 **CSS 过渡层约束（CONTRACT §5 全文为准）**：
 - 三层（令牌引用/布局补缺/视觉重造）各设到期删除条件；构建期锚点校验 + 运行时回退 + 截图回归三机制常备；
-- `.cad-warning` 解析警告不参与任何隐藏；Apache-2.0（renderer-cad CSS 覆盖）与 AGPL-3.0（cad-viewer worker patch）修改声明见 THIRD-PARTY-NOTICES。
+- `.cad-warning` 解析警告不参与任何隐藏；Apache-2.0（renderer-cad CSS 覆盖）与 AGPL-3.0（cad-viewer worker patch）修改声明见
+
+## 11. DWF 格式支持评估（2026-11-27，结论：可行性高，列入 M9/v0.3.0）
+
+**关键发现（node_modules 实证）**：上游已内置完整 DWF 管线，无需引擎层新开发——
+- `@flyfish-dev/cad-viewer` 已有 `loaders/dwf/DwfLoader`：formats `["dwf","dwfx","xps"]`，
+  native renderer（dwf-viewer 打包进 cad-viewer.es.js），实现 fit/zoomIn/zoomOut/captureCanvas
+  （缩放接管与导出接口齐备）；
+- 资产就绪：`wasm/dwfv-render.wasm` 仅 **4 KB**（对比 libredwg-web.wasm 9.7 MB）——产物体积红线无忧；
+- `renderer-cad` 已透传 `dwfWasmUrl` 选项，且 colorMode/monochrome 选项对 dwf 同样生效。
+
+**接线方案（预估 1–2 天）**：
+1. `format.ts`：新增 family `"dwf"`（.dwf/.dwfx）；魔数——classic DWF 为 ASCII 头
+   `(DWF V`，DWFx（OPC 容器）为 ZIP `PK`（需与伪装拒绝逻辑区分：dwf 族允许 ZIP）；
+2. `manifest.json`：preferredExtensions + documentTypes 加 `.dwf/.dwfx`；
+3. `cad-assets.ts`：资产管线加 `dwfv-render.wasm` → Blob URL → `dwfWasmUrl` 传入
+   （与 wasmPath 同范式；4 KB 资产）；
+4. `loader.ts`：dwf family 复用现有 adapter——cadRenderer 内部 `accepts()` 自动路由 DwfLoader，零改动预期；
+5. spike：真实 .dwf（classic w2d 二进制）与 .dwfx（OPC）双样本渲染实证 + `captureCanvas` 导出链路复验
+   （既有 blob 锚点拦截兼容性确认）；
+6. UI 对齐：`.dwfv-*` 工具栏（system-ui/#fff 硬编码，见 renderer-cad cad.js 内联样式）
+   需 GeWu 对齐——cad-css.ts 扩 `.dwfv-*` 节（同 L3 范式）；先 spike 确认 cad-toolbar 是否已接管
+   （DwfLoader 实现了 fit/zoomIn/zoomOut，预期已接管，dwfv-toolbar 或可直接隐藏）。
+
+**风险与前置**：DWF classic（w2d 二进制/legacy ASCII）与 DWFx 两容器需真实样本（向用户收集）；
+dwf-viewer 引擎成熟度未知（上游新组件）；实施后截图矩阵（5 主题 × 3 容器宽）+ §6.3 验收清单复检。 THIRD-PARTY-NOTICES。
 
