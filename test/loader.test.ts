@@ -306,8 +306,8 @@ describe("resolveExportsDir（GeWu 导出目录惯例，REQUIREMENTS §9-2）", 
     const kmgr = kmgrMock({
       resolveFilePackage: vi.fn().mockRejectedValue(new Error("not in pack")),
     })
-    const dir = await resolveExportsDir({ path: "C:/Users/lilei/图.dwg", kmgr, emit: vi.fn() })
-    expect(dir).toBe("C:/Users/lilei/exports")
+    const dir = await resolveExportsDir({ path: "C:/docs/图.dwg", kmgr, emit: vi.fn() })
+    expect(dir).toBe("C:/docs/exports")
   })
 
   it("uuid 存在但 getPackageAbsPath 失败 → 回退同级 exports/", async () => {
